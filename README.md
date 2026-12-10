@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DriveEasy — Car Rental and Fleet Management System (CRFMS)
 
 A full-stack Java 21 + Spring Boot + MySQL 8 + Thymeleaf web application for managing car rentals, branch operations, fleet maintenance, driver assignments, customer verification, inspections, invoicing, notifications, and reporting.
@@ -101,3 +102,6 @@ mvn clean test
 - Landing Page & Vehicle Search (`/` and `/search`)
 - Role Dashboards (`/admin/dashboard`, `/staff/dashboard`, `/fleet/dashboard`, `/driver/dashboard`, `/dashboard`)
 - Printable Rental Agreement & Itemized Invoice (`/invoices/agreement/{bookingId}`, `/invoices/{id}`)
+=======
+# Driveeasy_Car_Rental_System
+>>>>>>> f760525353d19b983fc02482ed21cf98dc18f900
