@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vehicle Management')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Vehicle &amp; Fleet Management</h1>
+            <p class="subtitle">Add, edit, filter, update status, or safely deactivate vehicles.</p>
+        </div>
+        <a th:href="@{/fleet/maintenance}" class="btn btn-outline">Maintenance Records</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <h2 class="card-title">Search &amp; Filter Fleet</h2>
+        <form th:action="@{/vehicles}" method="get" class="form-grid">
+            <div class="form-group">
+                <label>Search (Brand / Model / Reg #)</label>
+                <input type="text" name="query" th:value="${query}" placeholder="e.g. Corolla, ABC-123">
+            </div>
+            <div class="form-group">
+                <label>Branch</label>
+                <select name="branchId">
+                    <option value="">All Branches</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}"
+                            th:text="${b.branchName + ' (' + b.city + ')'}"
+                            th:selected="${b.id == selectedBranchId}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                            th:selected="${s == selectedStatus}"></option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:14px;">
+                <button type="submit">Filter</button>
+                <a th:href="@{/vehicles}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Add New Vehicle</h2>
+        <form th:action="@{/vehicles/add}" method="post" class="form-grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-group">
+                <label>Registration Number</label>
+                <input type="text" name="registrationNumber" required placeholder="e.g. LEA-2026">
+            </div>
+            <div class="form-group">
+                <label>Brand</label>
+                <input type="text" name="brand" required placeholder="Toyota">
+            </div>
+            <div class="form-group">
+                <label>Model</label>
+                <input type="text" name="model" required placeholder="Corolla">
+            </div>
+            <div class="form-group">
+                <label>Year</label>
+                <input type="number" name="year" required min="1995" max="2030" value="2024">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="Sedan">Sedan</option>
+                    <option value="SUV">SUV</option>
+                    <option value="Hatchback">Hatchback</option>
+                    <option value="Van">Van</option>
+                    <option value="Luxury">Luxury</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Transmission</label>
+                <select name="transmission" required>
+                    <option value="Automatic">Automatic</option>
+                    <option value="Manual">Manual</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fuel Type</label>
+                <select name="fuelType" required>
+                    <option value="Petrol">Petrol</option>
+                    <option value="Diesel">Diesel</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Electric">Electric</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Daily Rate (PKR)</label>
+                <input type="number" name="dailyRate" step="100" required min="500">
+            </div>
+            <div class="form-group">
+                <label>Mileage (km)</label>
+                <input type="number" name="mileage" required min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>Branch</label>
+                <select name="branchId" required>
+                    <option th:each="b : ${branches}" th:value="${b.id}"
+                            th:text="${b.branchName + ' (' + b.city + ')'}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Image URL (optional)</label>
+                <input type="text" name="imageUrl" placeholder="https://...">
+            </div>
+            <div class="form-group">
+                <label>Maintenance Info (optional)</label>
+                <input type="text" name="maintenanceInfo" placeholder="Notes">
+            </div>
+            <div style="display:flex; align-items:flex-end; padding-bottom:14px;">
+                <button type="submit" style="width:100%;">Add Vehicle</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Fleet Inventory</h2>
+        <div th:if="${#lists.isEmpty(vehicles)}" class="empty-state">No vehicles found.</div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(vehicles)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Reg #</th>
+                    <th>Vehicle</th>
+                    <th>Details</th>
+                    <th>Rate (PKR)</th>
+                    <th>Mileage</th>
+                    <th>Branch</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${vehicles}">
+                    <td><strong th:text="${v.registrationNumber}"></strong></td>
+                    <td th:text="${v.brand + ' ' + v.model + ' (' + v.year + ')'}"></td>
+                    <td th:text="${v.category + ' / ' + v.transmission + ' / ' + v.fuelType}"></td>
+                    <td th:text="${#numbers.formatDecimal(v.dailyRate, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${v.mileage + ' km'}"></td>
+                    <td th:text="${v.branch.branchName}"></td>
+                    <td>
+                        <form th:action="@{/vehicles/status/{id}(id=${v.id})}" method="post" class="actions-inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <select name="status" style="width:auto; padding:4px 6px;">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                        th:selected="${s == v.status}"></option>
+                            </select>
+                            <button type="submit" class="btn-sm">Update</button>
+                        </form>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <details>
+                                <summary class="btn btn-sm btn-outline" style="list-style:none;">Edit</summary>
+                                <form th:action="@{/vehicles/update/{id}(id=${v.id})}" method="post"
+                                      style="margin-top:8px; padding:10px; background:var(--bg-input); border-radius:8px; min-width:260px;">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <div class="form-group"><label>Brand</label><input type="text" name="brand" th:value="${v.brand}" required></div>
+                                    <div class="form-group"><label>Model</label><input type="text" name="model" th:value="${v.model}" required></div>
+                                    <div class="form-group"><label>Year</label><input type="number" name="year" th:value="${v.year}" required></div>
+                                    <div class="form-group"><label>Category</label><input type="text" name="category" th:value="${v.category}" required></div>
+                                    <div class="form-group"><label>Transmission</label><input type="text" name="transmission" th:value="${v.transmission}" required></div>
+                                    <div class="form-group"><label>Fuel</label><input type="text" name="fuelType" th:value="${v.fuelType}" required></div>
+                                    <div class="form-group"><label>Daily Rate</label><input type="number" name="dailyRate" step="100" th:value="${v.dailyRate}" required></div>
+                                    <div class="form-group"><label>Mileage</label><input type="number" name="mileage" th:value="${v.mileage}" required></div>
+                                    <div class="form-group">
+                                        <label>Branch</label>
+                                        <select name="branchId">
+                                            <option th:each="b : ${branches}" th:value="${b.id}" th:text="${b.branchName}"
+                                                    th:selected="${b.id == v.branch.id}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"><label>Image URL</label><input type="text" name="imageUrl" th:value="${v.imageUrl}"></div>
+                                    <div class="form-group"><label>Maintenance Info</label><input type="text" name="maintenanceInfo" th:value="${v.maintenanceInfo}"></div>
+                                    <button type="submit" class="btn-sm btn-success">Save Vehicle</button>
+                                </form>
+                            </details>
+
+                            <form th:action="@{/vehicles/remove/{id}(id=${v.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="btn-sm btn-danger">Deactivate</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

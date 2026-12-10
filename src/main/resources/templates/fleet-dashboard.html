@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fleet Manager Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Fleet Manager Dashboard</h1>
+            <p class="subtitle">Monitor fleet availability, rentals, and upcoming maintenance alerts.</p>
+        </div>
+        <div class="actions-inline">
+            <a th:href="@{/vehicles}" class="btn">Manage Vehicles</a>
+            <a th:href="@{/fleet/maintenance}" class="btn btn-outline">Maintenance Module</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Active Fleet</div>
+            <div class="stat-value" th:text="${stats.totalFleet}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Available</div>
+            <div class="stat-value" style="color:var(--success);" th:text="${stats.availableCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Booked</div>
+            <div class="stat-value" style="color:var(--info);" th:text="${stats.bookedCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Rented</div>
+            <div class="stat-value" style="color:var(--warning);" th:text="${stats.rentedCount}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Under Maintenance</div>
+            <div class="stat-value" style="color:var(--danger);" th:text="${stats.maintenanceCount}">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Maintenance Alerts &amp; Upcoming Service</h2>
+        <div th:if="${#lists.isEmpty(stats.dueMaintenance)}" class="empty-state">
+            All vehicles are up to date on maintenance!
+        </div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(stats.dueMaintenance)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Reg #</th>
+                    <th>Branch</th>
+                    <th>Current Mileage</th>
+                    <th>Next Service Mileage</th>
+                    <th>Next Service Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${stats.dueMaintenance}">
+                    <td th:text="${v.brand + ' ' + v.model}"></td>
+                    <td th:text="${v.registrationNumber}"></td>
+                    <td th:text="${v.branch.branchName}"></td>
+                    <td th:text="${v.mileage + ' km'}"></td>
+                    <td th:text="${v.nextServiceMileage != null ? v.nextServiceMileage + ' km' : '-'}"></td>
+                    <td th:text="${v.nextServiceDate != null ? v.nextServiceDate : '-'}"></td>
+                    <td><span class="badge badge-danger" th:text="${v.status}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

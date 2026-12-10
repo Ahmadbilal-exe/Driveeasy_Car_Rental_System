@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Search Vehicles')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Search Available Vehicles</h1>
+            <p class="subtitle">Real-time availability calculated from vehicle status and active booking schedules.</p>
+        </div>
+    </div>
+
+    <div th:if="${dateError}" class="alert alert-error" th:text="${dateError}"></div>
+
+    <div class="card">
+        <form th:action="@{/search}" method="get" class="form-grid">
+            <div>
+                <label>City</label>
+                <select name="city">
+                    <option value="">All Cities</option>
+                    <option th:each="c : ${cities}" th:value="${c}" th:text="${c}" th:selected="${c == city}"></option>
+                </select>
+            </div>
+            <div>
+                <label>Pickup Branch</label>
+                <select name="pickupBranchId">
+                    <option value="">Any Branch</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}"
+                            th:text="${b.branchName + ' (' + b.city + ')'}"
+                            th:selected="${b.id == pickupBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label>Return Branch</label>
+                <select name="returnBranchId">
+                    <option value="">Same / Any Branch</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}"
+                            th:text="${b.branchName + ' (' + b.city + ')'}"
+                            th:selected="${b.id == returnBranchId}"></option>
+                </select>
+            </div>
+            <div>
+                <label>Pickup Date</label>
+                <input type="date" name="pickupDate" th:value="${pickupDate}" th:min="${today}">
+            </div>
+            <div>
+                <label>Return Date</label>
+                <input type="date" name="returnDate" th:value="${returnDate}" th:min="${today}">
+            </div>
+            <div>
+                <label>Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+                    <option value="Sedan" th:selected="${category == 'Sedan'}">Sedan</option>
+                    <option value="SUV" th:selected="${category == 'SUV'}">SUV</option>
+                    <option value="Hatchback" th:selected="${category == 'Hatchback'}">Hatchback</option>
+                    <option value="Van" th:selected="${category == 'Van'}">Van</option>
+                    <option value="Luxury" th:selected="${category == 'Luxury'}">Luxury</option>
+                </select>
+            </div>
+            <div>
+                <label>Transmission</label>
+                <select name="transmission">
+                    <option value="">Any</option>
+                    <option value="Automatic" th:selected="${transmission == 'Automatic'}">Automatic</option>
+                    <option value="Manual" th:selected="${transmission == 'Manual'}">Manual</option>
+                </select>
+            </div>
+            <div>
+                <label>Max Daily Rate (PKR)</label>
+                <input type="number" name="maxPrice" step="100" th:value="${maxPrice}" placeholder="e.g. 12000">
+            </div>
+            <div style="display:flex; align-items:center; padding-top:20px;">
+                <label style="margin:0; display:flex; align-items:center; color:var(--text-main);">
+                    <input type="checkbox" name="withDriver" value="true" th:checked="${withDriver}">
+                    With Chauffeur / Driver
+                </label>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px;">
+                <button type="submit" style="flex:1;">Filter</button>
+                <a th:href="@{/search}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(vehicles)}" class="card empty-state">
+        No vehicles match your selected filters or dates. Try adjusting your search criteria.
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(vehicles)}">
+        <div class="vehicle-card" th:each="v : ${vehicles}">
+            <div class="vehicle-img">
+                <img th:if="${v.imageUrl != null and !v.imageUrl.isBlank()}"
+                     th:src="${v.imageUrl}" th:alt="${v.brand + ' ' + v.model}"
+                     style="width:100%; height:100%; object-fit:cover;">
+                <span th:if="${v.imageUrl == null or v.imageUrl.isBlank()}"
+                      th:text="${v.brand + ' ' + v.model}"></span>
+            </div>
+            <div class="vehicle-body">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <h3 th:text="${v.brand + ' ' + v.model + ' (' + v.year + ')'}"></h3>
+                        <span class="badge badge-success">Available</span>
+                    </div>
+                    <div class="vehicle-meta">
+                        <span th:text="${v.category + ' • ' + v.transmission + ' • ' + v.fuelType}"></span><br>
+                        <span th:text="${'Branch: ' + v.branch.branchName + ', ' + v.branch.city}"></span>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <span class="price-tag" th:text="${'PKR ' + #numbers.formatDecimal(v.dailyRate, 0, 'COMMA', 0, 'POINT') + '/day'}"></span>
+                    <a th:href="@{/bookings(vehicleId=${v.id}, pickupDate=${pickupDate}, returnDate=${returnDate}, withDriver=${withDriver})}"
+                       class="btn btn-sm">Book Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

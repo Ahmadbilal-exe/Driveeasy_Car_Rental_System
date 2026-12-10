@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Administrator Dashboard</h1>
+            <p class="subtitle">Real-time system overview, fleet utilization, and branch performance.</p>
+        </div>
+        <div class="actions-inline">
+            <a th:href="@{/admin/reports}" class="btn">View Reports &amp; CSV</a>
+            <a th:href="@{/admin/accounts}" class="btn btn-outline">Manage Accounts</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value" th:text="${stats.totalUsers}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Branches</div>
+            <div class="stat-value" th:text="${stats.totalBranches}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Vehicles</div>
+            <div class="stat-value" th:text="${stats.totalVehicles}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" th:text="${stats.totalBookings}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Rentals</div>
+            <div class="stat-value" th:text="${stats.activeRentals}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Bookings</div>
+            <div class="stat-value" th:text="${stats.pendingBookings}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" style="font-size:1.45rem;"
+                 th:text="${'PKR ' + #numbers.formatDecimal(stats.revenue, 0, 'COMMA', 0, 'POINT')}">PKR 0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Fleet Utilization</div>
+            <div class="stat-value" th:text="${stats.utilization}">0%</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2 class="card-title">Branch Performance (Bookings)</h2>
+            <div th:if="${#maps.isEmpty(stats.branchPerformance)}" class="empty-state">No booking data yet.</div>
+            <table th:if="${!#maps.isEmpty(stats.branchPerformance)}">
+                <thead>
+                <tr><th>Branch</th><th>Bookings</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${stats.branchPerformance}">
+                    <td th:text="${entry.key}"></td>
+                    <td th:text="${entry.value}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Most Rented Vehicles</h2>
+            <div th:if="${#maps.isEmpty(stats.mostRentedVehicles)}" class="empty-state">No rental data yet.</div>
+            <table th:if="${!#maps.isEmpty(stats.mostRentedVehicles)}">
+                <thead>
+                <tr><th>Vehicle</th><th>Rentals</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="entry : ${stats.mostRentedVehicles}">
+                    <td th:text="${entry.key}"></td>
+                    <td th:text="${entry.value}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3 class="card-title">Branch Management</h3>
+            <p class="subtitle">Add, edit, or deactivate rental branches.</p>
+            <a th:href="@{/branches}" class="btn btn-sm" style="margin-top:12px;">Manage Branches &rarr;</a>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Account Management</h3>
+            <p class="subtitle">Create Staff, Driver, Fleet Manager, or Admin accounts.</p>
+            <a th:href="@{/admin/accounts}" class="btn btn-sm" style="margin-top:12px;">Manage Accounts &rarr;</a>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Fleet &amp; Vehicles</h3>
+            <p class="subtitle">Inspect vehicles, statuses, and maintenance schedules.</p>
+            <a th:href="@{/vehicles}" class="btn btn-sm" style="margin-top:12px;">Manage Vehicles &rarr;</a>
+        </div>
+        <div class="card">
+            <h3 class="card-title">Staff Operations</h3>
+            <p class="subtitle">Approve bookings, verify documents, process pickups &amp; returns.</p>
+            <a th:href="@{/staff/bookings}" class="btn btn-sm" style="margin-top:12px;">Open Bookings &rarr;</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <section class="hero">
+        <h1>DriveEasy Car Rental &amp; Fleet Management</h1>
+        <p>Reliable self-drive and chauffeur-driven vehicles across major cities. Transparent pricing, verified fleet, and instant availability checks.</p>
+        <form th:action="@{/search}" method="get" class="form-grid" style="max-width:860px; margin:0 auto; text-align:left;">
+            <div>
+                <label>City</label>
+                <input type="text" name="city" placeholder="e.g. Peshawar, Islamabad, Lahore">
+            </div>
+            <div>
+                <label>Pickup Date</label>
+                <input type="date" name="pickupDate">
+            </div>
+            <div>
+                <label>Return Date</label>
+                <input type="date" name="returnDate">
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+                <button type="submit" style="width:100%;">Search Available Cars</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="page-header">
+        <h2>Featured Vehicles</h2>
+        <a th:href="@{/search}" class="btn btn-outline btn-sm">View All &amp; Filter &rarr;</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(featuredVehicles)}" class="card empty-state">
+        No vehicles are currently available. Please check back soon.
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(featuredVehicles)}">
+        <div class="vehicle-card" th:each="v : ${featuredVehicles}">
+            <div class="vehicle-img">
+                <img th:if="${v.imageUrl != null and !v.imageUrl.isBlank()}"
+                     th:src="${v.imageUrl}" th:alt="${v.brand + ' ' + v.model}"
+                     style="width:100%; height:100%; object-fit:cover;">
+                <span th:if="${v.imageUrl == null or v.imageUrl.isBlank()}"
+                      th:text="${v.brand + ' ' + v.model}"></span>
+            </div>
+            <div class="vehicle-body">
+                <div>
+                    <h3 th:text="${v.brand + ' ' + v.model + ' (' + v.year + ')'}"></h3>
+                    <div class="vehicle-meta">
+                        <span th:text="${v.category + ' • ' + v.transmission + ' • ' + v.fuelType}"></span><br>
+                        <span th:text="${'Branch: ' + v.branch.branchName + ' (' + v.branch.city + ')'}"></span>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <span class="price-tag" th:text="${'PKR ' + #numbers.formatDecimal(v.dailyRate, 0, 'COMMA', 0, 'POINT') + '/day'}"></span>
+                    <a th:href="@{/search(pickupBranchId=${v.branch.id})}" class="btn btn-sm">Check Dates</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Our Active Branches</h2>
+        <div class="grid" style="margin-bottom:0;">
+            <div th:each="b : ${branches}" style="padding:12px; background:var(--bg-input); border-radius:8px;">
+                <strong th:text="${b.branchName}"></strong>
+                <div class="subtitle" th:text="${b.city + (b.address != null ? ' — ' + b.address : '')}"></div>
+                <div class="subtitle" th:if="${b.phone != null}" th:text="${'Phone: ' + b.phone}"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

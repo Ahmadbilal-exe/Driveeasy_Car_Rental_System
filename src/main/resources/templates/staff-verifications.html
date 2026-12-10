@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Document Verification')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Customer Document Verification</h1>
+            <p class="subtitle">Review submitted CNIC and driving license documents.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <div th:if="${#lists.isEmpty(verifications)}" class="empty-state">No verification submissions yet.</div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(verifications)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>DOB</th>
+                    <th>CNIC</th>
+                    <th>License # &amp; Expiry</th>
+                    <th>Documents</th>
+                    <th>Status</th>
+                    <th>Review Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${verifications}">
+                    <td>
+                        <strong th:text="${v.user.fullName}"></strong><br>
+                        <span class="subtitle" th:text="${v.user.email}"></span>
+                    </td>
+                    <td th:text="${v.dateOfBirth}"></td>
+                    <td th:text="${v.cnicNumber}"></td>
+                    <td>
+                        <span th:text="${v.drivingLicenseNumber}"></span><br>
+                        <span class="subtitle" th:text="${'Exp: ' + v.licenseExpiryDate}"></span>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <a th:if="${v.cnicDocumentPath != null}"
+                               th:href="@{/files/verification/{id}/cnic(id=${v.id})}" target="_blank" class="btn btn-sm btn-outline">CNIC</a>
+                            <a th:if="${v.licenseDocumentPath != null}"
+                               th:href="@{/files/verification/{id}/license(id=${v.id})}" target="_blank" class="btn btn-sm btn-outline">License</a>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${v.status.name() == 'APPROVED'} ? 'badge-success' : (${v.status.name() == 'REJECTED'} ? 'badge-danger' : 'badge-warning')"
+                              th:text="${v.status}"></span>
+                        <div class="subtitle" th:if="${v.rejectionReason != null}" th:text="${v.rejectionReason}"></div>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <form th:action="@{/staff/verifications/{id}/review(id=${v.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="decision" value="APPROVED">
+                                <button type="submit" class="btn-sm btn-success">Approve</button>
+                            </form>
+                            <form th:action="@{/staff/verifications/{id}/review(id=${v.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="decision" value="REJECTED">
+                                <input type="text" name="rejectionReason" placeholder="Rejection reason" required style="width:140px; padding:4px;">
+                                <button type="submit" class="btn-sm btn-danger">Reject</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

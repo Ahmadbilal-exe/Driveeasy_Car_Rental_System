@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Vehicle Maintenance')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Vehicle Maintenance Management</h1>
+            <p class="subtitle">Log service records, schedule next maintenance, and clear vehicles back to service.</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <h2 class="card-title">Log New Maintenance</h2>
+        <form th:action="@{/fleet/maintenance/add}" method="post" class="form-grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-group">
+                <label>Vehicle</label>
+                <select name="vehicleId" required>
+                    <option th:each="v : ${vehicles}" th:value="${v.id}"
+                            th:text="${v.brand + ' ' + v.model + ' [' + v.registrationNumber + '] (' + v.status + ')'}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Maintenance Reason</label>
+                <input type="text" name="reason" required placeholder="e.g. Oil Change &amp; Brake Inspection">
+            </div>
+            <div class="form-group">
+                <label>Maintenance Date</label>
+                <input type="date" name="maintenanceDate" th:value="${today}" required>
+            </div>
+            <div class="form-group">
+                <label>Mileage at Maintenance (km)</label>
+                <input type="number" name="mileageAtMaintenance" required min="0">
+            </div>
+            <div class="form-group">
+                <label>Cost (PKR)</label>
+                <input type="number" name="cost" step="100" required min="0">
+            </div>
+            <div class="form-group">
+                <label>Next Service Mileage (km)</label>
+                <input type="number" name="nextServiceMileage" min="0">
+            </div>
+            <div class="form-group">
+                <label>Next Service Date</label>
+                <input type="date" name="nextServiceDate">
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <input type="text" name="notes" placeholder="Optional details">
+            </div>
+            <div style="display:flex; align-items:flex-end; padding-bottom:14px;">
+                <button type="submit" style="width:100%;">Start Maintenance</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Maintenance History</h2>
+        <div th:if="${#lists.isEmpty(records)}" class="empty-state">No maintenance records logged yet.</div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(records)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Mileage</th>
+                    <th>Cost (PKR)</th>
+                    <th>Next Service</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${records}">
+                    <td th:text="${r.id}"></td>
+                    <td th:text="${r.vehicle.brand + ' ' + r.vehicle.model + ' [' + r.vehicle.registrationNumber + ']'}"></td>
+                    <td th:text="${r.reason}"></td>
+                    <td th:text="${r.maintenanceDate}"></td>
+                    <td th:text="${r.mileageAtMaintenance + ' km'}"></td>
+                    <td th:text="${#numbers.formatDecimal(r.cost, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${(r.nextServiceMileage != null ? r.nextServiceMileage + ' km' : '-') + ' / ' + (r.nextServiceDate != null ? r.nextServiceDate : '-')}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'COMPLETED'} ? 'badge-success' : 'badge-warning'"
+                              th:text="${r.status}"></span>
+                    </td>
+                    <td>
+                        <form th:if="${r.status.name() != 'COMPLETED'}"
+                              th:action="@{/fleet/maintenance/complete/{id}(id=${r.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="btn-sm btn-success">Mark Completed</button>
+                        </form>
+                        <span th:if="${r.status.name() == 'COMPLETED'}" class="subtitle">Completed</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

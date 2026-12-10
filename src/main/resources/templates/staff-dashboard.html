@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Branch Staff Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Branch Staff Dashboard</h1>
+            <p class="subtitle">Daily pickups, returns, pending bookings, and document verifications.</p>
+        </div>
+        <div class="actions-inline">
+            <a th:href="@{/staff/bookings}" class="btn">Manage Bookings</a>
+            <a th:href="@{/staff/verifications}" class="btn btn-outline">Verify Documents</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-label">Pending Bookings</div>
+            <div class="stat-value" th:text="${stats.pendingBookings}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Rentals</div>
+            <div class="stat-value" th:text="${stats.activeRentals}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Today's Pickups</div>
+            <div class="stat-value" th:text="${#lists.size(stats.todaysPickups)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Today's Returns</div>
+            <div class="stat-value" th:text="${#lists.size(stats.todaysReturns)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Verifications</div>
+            <div class="stat-value" th:text="${stats.pendingVerifications}">0</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2 class="card-title">Today's Scheduled Pickups</h2>
+            <div th:if="${#lists.isEmpty(stats.todaysPickups)}" class="empty-state">No pickups scheduled for today.</div>
+            <table th:if="${!#lists.isEmpty(stats.todaysPickups)}">
+                <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${stats.todaysPickups}">
+                    <td th:text="'#' + ${b.id}"></td>
+                    <td th:text="${b.customer.fullName}"></td>
+                    <td th:text="${b.vehicle.brand + ' ' + b.vehicle.model}"></td>
+                    <td><a th:href="@{/staff/pickup/{id}(id=${b.id})}" class="btn btn-sm">Start Pickup</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Today's Scheduled Returns</h2>
+            <div th:if="${#lists.isEmpty(stats.todaysReturns)}" class="empty-state">No returns scheduled for today.</div>
+            <table th:if="${!#lists.isEmpty(stats.todaysReturns)}">
+                <thead><tr><th>Booking</th><th>Customer</th><th>Vehicle</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${stats.todaysReturns}">
+                    <td th:text="'#' + ${b.id}"></td>
+                    <td th:text="${b.customer.fullName}"></td>
+                    <td th:text="${b.vehicle.brand + ' ' + b.vehicle.model}"></td>
+                    <td><a th:href="@{/staff/return/{id}(id=${b.id})}" class="btn btn-sm btn-success">Process Return</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

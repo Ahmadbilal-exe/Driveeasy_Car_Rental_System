@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 th:text="'Welcome, ' + (${customer != null} ? ${customer.fullName} : 'Customer')"></h1>
+            <p class="subtitle">Manage your bookings, verification documents, invoices, and notifications.</p>
+        </div>
+        <div class="actions-inline">
+            <a th:href="@{/search}" class="btn">Search Vehicles</a>
+            <a th:href="@{/bookings}" class="btn btn-outline">New Booking</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-label">Verification Status</div>
+            <div class="stat-value" style="font-size:1.3rem;"
+                 th:text="${verification != null ? verification.status : 'NOT SUBMITTED'}"></div>
+            <a th:href="@{/customer/verification}" style="font-size:0.85rem;">Manage Documents &rarr;</a>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" th:text="${#lists.size(bookings)}">0</div>
+            <a th:href="@{/bookings}" style="font-size:0.85rem;">View Bookings &rarr;</a>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Invoices</div>
+            <div class="stat-value" th:text="${#lists.size(invoices)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Unread Notifications</div>
+            <div class="stat-value" th:text="${unreadNotificationCount}">0</div>
+            <a th:href="@{/notifications}" style="font-size:0.85rem;">View Notifications &rarr;</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Recent Bookings</h2>
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-state">
+            You have no bookings yet. <a th:href="@{/search}">Search available vehicles</a> to get started.
+        </div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Dates</th>
+                    <th>Mode</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td th:text="'#' + ${b.id}"></td>
+                    <td th:text="${b.vehicle.brand + ' ' + b.vehicle.model}"></td>
+                    <td th:text="${b.pickupDate + ' to ' + b.returnDate}"></td>
+                    <td th:text="${b.withDriver ? 'With Driver' : 'Self-Drive'}"></td>
+                    <td th:text="${'PKR ' + #numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td><span class="badge badge-info" th:text="${b.status}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">My Invoices</h2>
+        <div th:if="${#lists.isEmpty(invoices)}" class="empty-state">
+            No invoices generated yet. Invoices are issued when a rental is returned.
+        </div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(invoices)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Booking</th>
+                    <th>Total Charges</th>
+                    <th>Deposit Refund</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="inv : ${invoices}">
+                    <td th:text="${inv.invoiceNumber}"></td>
+                    <td th:text="'#' + ${inv.booking.id}"></td>
+                    <td th:text="${'PKR ' + #numbers.formatDecimal(inv.totalCharges, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${'PKR ' + #numbers.formatDecimal(inv.refundAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td><a th:href="@{/invoices/{id}(id=${inv.id})}" class="btn btn-sm">View / Print</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rental Agreement')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header no-print">
+        <div>
+            <h1 th:text="'Digital Rental Agreement — ' + ${agreement.agreementNumber}"></h1>
+            <p class="subtitle">Printable rental contract and pickup condition record.</p>
+        </div>
+        <button onclick="window.print()" class="btn">Print Agreement</button>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-subtle); padding-bottom:14px; margin-bottom:16px;">
+            <div>
+                <h2 style="color:var(--accent);">DriveEasy Car Rental &amp; Fleet Management</h2>
+                <p class="subtitle" th:text="'Agreement #: ' + ${agreement.agreementNumber}"></p>
+            </div>
+            <div style="text-align:right;">
+                <p th:text="'Booking #' + ${agreement.booking.id}"></p>
+                <p class="subtitle" th:text="${'Generated: ' + #temporals.format(agreement.generatedAt, 'yyyy-MM-dd HH:mm')}"></p>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <h3 style="color:var(--accent); margin-bottom:8px;">Customer Information</h3>
+                <p><strong>Name:</strong> <span th:text="${agreement.booking.customer.fullName}"></span></p>
+                <p><strong>Email:</strong> <span th:text="${agreement.booking.customer.email}"></span></p>
+                <p><strong>Phone:</strong> <span th:text="${agreement.booking.customer.phone}"></span></p>
+            </div>
+            <div>
+                <h3 style="color:var(--accent); margin-bottom:8px;">Vehicle &amp; Schedule</h3>
+                <p><strong>Vehicle:</strong> <span th:text="${agreement.booking.vehicle.brand + ' ' + agreement.booking.vehicle.model + ' (' + agreement.booking.vehicle.year + ')'}"></span></p>
+                <p><strong>Registration:</strong> <span th:text="${agreement.booking.vehicle.registrationNumber}"></span></p>
+                <p><strong>Route:</strong> <span th:text="${agreement.booking.pickupBranch.branchName + ' → ' + agreement.booking.returnBranch.branchName}"></span></p>
+                <p><strong>Dates:</strong> <span th:text="${agreement.booking.pickupDate + ' to ' + agreement.booking.returnDate}"></span></p>
+            </div>
+        </div>
+
+        <div style="margin-top:16px; padding:14px; background:var(--bg-input); border-radius:8px;">
+            <p><strong>Starting Odometer:</strong> <span th:text="${agreement.startingOdometer + ' km'}"></span></p>
+            <p><strong>Starting Fuel Level:</strong> <span th:text="${agreement.startingFuelPercent + '%'}"></span></p>
+            <p th:if="${pickupInspection != null and pickupInspection.damageNotes != null}">
+                <strong>Pickup Condition Notes:</strong> <span th:text="${pickupInspection.damageNotes}"></span>
+            </p>
+            <p style="margin-top:10px;" th:text="${agreement.termsSummary}"></p>
+            <p style="margin-top:12px;">
+                <strong>Customer Digital Acknowledgement:</strong>
+                <span class="badge badge-success" th:text="${agreement.customerSigned ? 'SIGNED / ACKNOWLEDGED' : 'PENDING'}"></span>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

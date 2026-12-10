@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Bookings')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>My Bookings</h1>
+            <p class="subtitle">Create a new reservation, pay simulated security deposit, or manage existing bookings.</p>
+        </div>
+        <a th:href="@{/search}" class="btn btn-outline">Search Vehicles</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div th:if="${!selfDriveEligible}" class="alert alert-info">
+        <strong>Self-Drive Notice:</strong>
+        <span th:text="${selfDriveReason}"></span>
+        <a th:href="@{/customer/verification}" style="margin-left:8px; text-decoration:underline;">Go to Verification &rarr;</a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Create New Booking</h2>
+        <form th:action="@{/bookings/create}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="vehicleId">Vehicle</label>
+                    <select id="vehicleId" name="vehicleId" required>
+                        <option value="">-- Select Vehicle --</option>
+                        <option th:each="v : ${vehicles}"
+                                th:value="${v.id}"
+                                th:attr="data-rate=${v.dailyRate}"
+                                th:selected="${v.id == selectedVehicleId}"
+                                th:text="${v.brand + ' ' + v.model + ' (' + v.branch.branchName + ') - PKR ' + #numbers.formatDecimal(v.dailyRate, 0, 'COMMA', 0, 'POINT') + '/day'}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupBranchId">Pickup Branch</label>
+                    <select id="pickupBranchId" name="pickupBranchId" required>
+                        <option th:each="b : ${branches}" th:value="${b.id}"
+                                th:text="${b.branchName + ' (' + b.city + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="returnBranchId">Return Branch (+PKR 2,000 if different)</label>
+                    <select id="returnBranchId" name="returnBranchId" required>
+                        <option th:each="b : ${branches}" th:value="${b.id}"
+                                th:text="${b.branchName + ' (' + b.city + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupDate">Pickup Date</label>
+                    <input id="pickupDate" type="date" name="pickupDate" th:min="${today}"
+                           th:value="${selectedPickupDate}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="returnDate">Return Date</label>
+                    <input id="returnDate" type="date" name="returnDate" th:min="${today}"
+                           th:value="${selectedReturnDate}" required>
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; padding-top:22px;">
+                    <label style="margin:0; display:flex; align-items:center; color:var(--text-main);">
+                        <input id="withDriver" type="checkbox" name="withDriver" value="true"
+                               th:checked="${selectedWithDriver}">
+                        Include Chauffeur / Driver (+PKR 2,000/day)
+                    </label>
+                </div>
+            </div>
+
+            <div id="priceBreakdownBox" class="card" style="background:var(--bg-input); display:none; margin-top:10px;">
+                <h3 style="color:var(--accent); margin-bottom:10px;">Estimated Price Breakdown</h3>
+                <div class="form-grid">
+                    <div>Days: <strong id="pbDays">0</strong></div>
+                    <div>Base Rental: <strong id="pbBase">PKR 0</strong></div>
+                    <div>Driver Fee: <strong id="pbDriver">PKR 0</strong></div>
+                    <div>Different Branch Fee: <strong id="pbBranch">PKR 0</strong></div>
+                    <div>Refundable Security Deposit: <strong id="pbDeposit">PKR 10,000</strong></div>
+                    <div>Booking Total (excl. deposit): <strong id="pbTotal" style="color:var(--success);">PKR 0</strong></div>
+                </div>
+            </div>
+
+            <button type="submit">Confirm &amp; Submit Booking</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Booking History</h2>
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-state">
+            No bookings found.
+        </div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Route</th>
+                    <th>Dates</th>
+                    <th>Driver</th>
+                    <th>Total</th>
+                    <th>Deposit</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td th:text="'#' + ${b.id}"></td>
+                    <td th:text="${b.vehicle.brand + ' ' + b.vehicle.model}"></td>
+                    <td th:text="${b.pickupBranch.branchName + ' → ' + b.returnBranch.branchName}"></td>
+                    <td th:text="${b.pickupDate + ' to ' + b.returnDate}"></td>
+                    <td th:text="${b.withDriver ? 'With Driver' : 'Self-Drive'}"></td>
+                    <td th:text="${'PKR ' + #numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td>
+                        <span class="badge badge-info" th:text="${b.depositStatus}"></span>
+                    </td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${b.status.name() == 'COMPLETED'} ? 'badge-success' : (${b.status.name() == 'CANCELLED'} ? 'badge-danger' : 'badge-warning')"
+                              th:text="${b.status}"></span>
+                        <div class="subtitle" th:if="${b.rejectionReason != null}" th:text="${b.rejectionReason}"></div>
+                    </td>
+                    <td>
+                        <div class="actions-inline">
+                            <form th:if="${(b.status.name() == 'PENDING' or b.status.name() == 'CONFIRMED') and b.depositStatus.name() == 'PENDING'}"
+                                  th:action="@{/bookings/deposit/{id}(id=${b.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="btn-sm btn-success">Pay Deposit</button>
+                            </form>
+
+                            <form th:if="${b.status.name() == 'PENDING' or b.status.name() == 'CONFIRMED'}"
+                                  th:action="@{/bookings/cancel/{id}(id=${b.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button type="submit" class="btn-sm btn-danger">Cancel</button>
+                            </form>
+
+                            <a th:if="${b.status.name() == 'ACTIVE' or b.status.name() == 'COMPLETED'}"
+                               th:href="@{/invoices/agreement/{id}(id=${b.id})}" class="btn btn-sm btn-outline">Agreement</a>
+
+                            <a th:if="${bookingInvoiceIds.containsKey(b.id)}"
+                               th:href="@{/invoices/{id}(id=${bookingInvoiceIds.get(b.id)})}" class="btn btn-sm">Invoice</a>
+
+                            <form th:if="${b.status.name() == 'COMPLETED' and !bookingRated.get(b.id)}"
+                                  th:action="@{/bookings/rate/{id}(id=${b.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <select name="score" style="width:auto; padding:4px 6px;">
+                                    <option value="5">5★</option>
+                                    <option value="4">4★</option>
+                                    <option value="3">3★</option>
+                                    <option value="2">2★</option>
+                                    <option value="1">1★</option>
+                                </select>
+                                <input type="text" name="feedback" placeholder="Feedback" style="width:120px; padding:4px 6px;">
+                                <button type="submit" class="btn-sm">Rate</button>
+                            </form>
+                            <span th:if="${b.status.name() == 'COMPLETED' and bookingRated.get(b.id)}" class="badge badge-success">Rated</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

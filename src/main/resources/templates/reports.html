@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports & CSV Export')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Booking &amp; Fleet Reports</h1>
+            <p class="subtitle">Filter bookings by branch and date range, and export reports to CSV.</p>
+        </div>
+        <a th:href="@{/admin/reports/csv(branchId=${selectedBranchId}, fromDate=${fromDate}, toDate=${toDate})}"
+           class="btn btn-success">Export Filtered CSV</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="card">
+        <form th:action="@{/admin/reports}" method="get" class="form-grid">
+            <div class="form-group">
+                <label>Branch</label>
+                <select name="branchId">
+                    <option value="">All Branches</option>
+                    <option th:each="b : ${branches}" th:value="${b.id}"
+                            th:text="${b.branchName + ' (' + b.city + ')'}"
+                            th:selected="${b.id == selectedBranchId}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>From Date</label>
+                <input type="date" name="fromDate" th:value="${fromDate}">
+            </div>
+            <div class="form-group">
+                <label>To Date</label>
+                <input type="date" name="toDate" th:value="${toDate}">
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:14px;">
+                <button type="submit">Apply Filters</button>
+                <a th:href="@{/admin/reports}" class="btn btn-outline">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-label">Matching Bookings</div>
+            <div class="stat-value" th:text="${#lists.size(bookings)}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Filtered Booking Value</div>
+            <div class="stat-value" style="font-size:1.45rem;"
+                 th:text="${'PKR ' + #numbers.formatDecimal(filteredRevenue, 0, 'COMMA', 0, 'POINT')}">PKR 0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Filtered Booking Records</h2>
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-state">No records match the selected filters.</div>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(bookings)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Branch</th>
+                    <th>Dates</th>
+                    <th>Amount (PKR)</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bookings}">
+                    <td th:text="'#' + ${b.id}"></td>
+                    <td th:text="${b.customer.fullName}"></td>
+                    <td th:text="${b.vehicle.brand + ' ' + b.vehicle.model}"></td>
+                    <td th:text="${b.pickupBranch.branchName}"></td>
+                    <td th:text="${b.pickupDate + ' to ' + b.returnDate}"></td>
+                    <td th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td><span class="badge badge-info" th:text="${b.status}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
